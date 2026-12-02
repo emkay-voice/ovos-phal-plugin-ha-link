@@ -141,6 +141,7 @@ class HALink:
         match event.get("type"):
             case "ready":
                 sat["forward"], sat["ready"] = set(event.get("forward", [])), True
+                sat["ha_device_id"] = event.get("device_id")   # HA's own id for it
                 LOG.info(f"ha-link: satellite {sat['info'].get('name')} is in Home Assistant")
             case "bus":
                 self.on_satellite_bus(device_id, event.get("message") or {})

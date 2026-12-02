@@ -24,6 +24,9 @@ with new settings, on the bus:
 
     ovos.ha_link.status   {}                 -> .response: see status()
     ovos.ha_link.reload   {"config": {...}}  -> .response: the same
+
+Music Assistant, through Home Assistant, for ovos-media-provider-ha-music:
+ovos.ha.music.* (music.py).
 """
 from __future__ import annotations
 
@@ -41,6 +44,7 @@ from ovos_utils.log import LOG
 from ovos_utils.xdg_utils import xdg_state_home
 
 from .link import HALink
+from .music import HAMusic, answer as music_answer
 
 PLUGIN = "ovos-phal-plugin-ha-link"
 # context key on what the link puts on the bus for a satellite, so it isn't
@@ -82,6 +86,10 @@ class HALinkPlugin(PHALPlugin):
         self.bus.on("ovos.assist.ping", self._assist_ping)
         self.bus.on("ovos.assist.recognize", self._assist_recognize)
         self.bus.on("ovos.assist.process", self._assist_process)
+        # Music Assistant through HA (ovos-media-provider-ha-music, music.py)
+        self.music: HAMusic | None = None
+        for kind in ("players", "search", "play", "control", "state"):
+            self.bus.on(f"ovos.ha.music.{kind}", lambda m, k=kind: self._music(k, m))
         # the control panel's page: how the link is, and new settings at once
         self.bus.on("ovos.ha_link.status", self._status)
         self.bus.on("ovos.ha_link.reload", self._reload)
@@ -124,9 +132,11 @@ class HALinkPlugin(PHALPlugin):
         self.link = HALink(url, token, info, on_bus=self._from_ha, on_event=self._on_link_event,
                            panel_url=panel_url or None, panel_token=panel_token,
                            on_satellite_bus=self._from_ha_for_satellite)
+        self.music = HAMusic(lambda msg, timeout=10: self.link.call(msg, timeout=timeout))
         self.link.start()
 
     def _stop(self) -> None:
+        self.music = None
         if self.link is not None:
             self.link.stop()
             self.link = None
@@ -333,6 +343,28 @@ class HALinkPlugin(PHALPlugin):
                     "conversation_id": (result or {}).get("conversation_id")}
         except Exception as e:  # noqa: BLE001
             LOG.warning(f"{PLUGIN}: assist process: {e}")
+        self.bus.emit(message.response(data))
+
+    # --- Music Assistant through HA (ovos-media-provider-ha-music) -----------------
+
+    def _here(self, message: Message) -> str | None:
+        """HA's own id for the device that asked: a satellite (its peer, in
+        data["peer"] or the message's source), or this device."""
+        if self.link is None:
+            return None
+        peer = message.data.get("peer") or message.context.get("source")
+        for device_id, known in self._peers.items():
+            if peer and known == peer:
+                return (self.link.satellites.get(device_id) or {}).get("ha_device_id")
+        return self.link.ha_device_id
+
+    def _music(self, kind: str, message: Message) -> None:
+        if self.music is None or self.link is None or not self.link.ready:
+            data = {"available": False, "error": "no_home_assistant", "players": [],
+                    "areas": [], "here": None} if kind == "players" \
+                else {"error": "no_home_assistant"}
+        else:
+            data = music_answer(self.music, kind, message.data, self._here(message))
         self.bus.emit(message.response(data))
 
     def shutdown(self):

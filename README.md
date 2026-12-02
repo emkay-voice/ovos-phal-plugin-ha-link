@@ -133,6 +133,26 @@ link answers that plugin's `ovos.assist.*` messages. Home Assistant knows
 which device asked, so it knows the room. You can use it instead of
 skill-homeassistant, with no token to set there.
 
+## Music Assistant
+
+With [ovos-media-provider-ha-music](https://github.com/emkay-voice/ovos-media-provider-ha-music),
+"play Kim Larsen in the living room" searches
+[Music Assistant](https://www.music-assistant.io/) and plays on its
+speakers, through Home Assistant's own Music Assistant actions on this link.
+Music Assistant's address and token are never needed on the device. The link
+answers `ovos.ha.music.*`:
+
+| Message | What it does |
+|---|---|
+| `ovos.ha.music.players` | Music Assistant's speakers in HA, with their area, HA's areas with their aliases, and `here`: the area of the device that asked (a satellite's own area, for a HiveMind satellite) |
+| `ovos.ha.music.search` | `music_assistant.search` |
+| `ovos.ha.music.play` | `music_assistant.play_media` on one of Music Assistant's speakers |
+| `ovos.ha.music.control` | pause, resume, stop, next, previous and volume on one of them |
+| `ovos.ha.music.state` | what one of them plays now |
+
+They only reach Music Assistant's speakers: they are not a way to call any
+action in Home Assistant.
+
 ## Coming
 
 - What the device sends out on the network ([#16](https://github.com/andlo/ha-ovos-integration/issues/16)).
