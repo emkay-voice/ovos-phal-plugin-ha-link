@@ -1,4 +1,4 @@
-# ovos-phal-plugin-ha-link
+# <img src='icon.png' card_color='#18BCF2' width='50' height='50' style='vertical-align:bottom'/> ovos-phal-plugin-ha-link
 
 An [OpenVoiceOS](https://openvoiceos.org) PHAL plugin that links the device to
 [Home Assistant](https://www.home-assistant.io).
@@ -161,3 +161,5 @@ action in Home Assistant.
 ## License
 
 Apache-2.0. Made by [emkay-voice](https://github.com/emkay-voice), maintained by Andreas Lorensen.
+
+The Home Assistant logo is a trademark of the Open Home Foundation. It is shown only to say what this plugin works with, taken from [Home Assistant's brands](https://github.com/home-assistant/brands); this plugin is not made or endorsed by them.
