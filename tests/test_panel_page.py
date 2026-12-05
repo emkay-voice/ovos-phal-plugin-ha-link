@@ -11,7 +11,7 @@ import ovos_phal_plugin_ha_link as h
 ROOT = Path(h.__file__).parent
 TEXT = (ROOT / "controlpanel.json").read_text(encoding="utf-8")
 PAGE = json.loads(TEXT)
-LANGS = {"ca", "da", "de", "en", "es", "eu", "fr", "gl", "it", "nl", "pt"}
+LANGS = {"ca", "da", "de", "en", "es", "eu", "fr", "gl", "it", "nb", "nl", "pt", "sv"}
 
 
 def test_the_page_names_files_that_exist_and_its_own_messages():
