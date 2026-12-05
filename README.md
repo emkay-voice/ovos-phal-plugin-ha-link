@@ -153,6 +153,21 @@ answers `ovos.ha.music.*`:
 They only reach Music Assistant's speakers: they are not a way to call any
 action in Home Assistant.
 
+With [ovos-media-output-plugin-ha](https://github.com/emkay-voice/ovos-media-output-plugin-ha),
+Home Assistant's media players are the house's speakers
+([ovos-PHAL-plugin-media-output](https://github.com/emkay-voice/ovos-PHAL-plugin-media-output)):
+something found the music, and it is played on a media player in the room it
+has in HA. The link answers `ovos.ha.media.*`:
+
+| Message | What it does |
+|---|---|
+| `ovos.ha.media.players` | every media player in HA, with its area and volume, HA's areas, and `here` |
+| `ovos.ha.media.play` | `media_player.play_media` of an http(s) address on one of them |
+| `ovos.ha.media.control` | pause, resume, stop, next, previous and volume |
+| `ovos.ha.media.state` | what one of them plays now |
+
+Only media players, and only an address to play.
+
 ## Coming
 
 - What the device sends out on the network ([#16](https://github.com/andlo/ha-ovos-integration/issues/16)).

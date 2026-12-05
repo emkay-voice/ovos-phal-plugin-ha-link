@@ -26,7 +26,8 @@ with new settings, on the bus:
     ovos.ha_link.reload   {"config": {...}}  -> .response: the same
 
 Music Assistant, through Home Assistant, for ovos-media-provider-ha-music:
-ovos.ha.music.* (music.py).
+ovos.ha.music.* (music.py). HA's media players, to play an address on, for
+ovos-media-output-plugin-ha (the house's speakers): ovos.ha.media.* (media.py).
 """
 from __future__ import annotations
 
@@ -44,6 +45,7 @@ from ovos_utils.log import LOG
 from ovos_utils.xdg_utils import xdg_state_home
 
 from .link import HALink
+from .media import HAMedia, answer as media_answer
 from .music import HAMusic, answer as music_answer
 
 PLUGIN = "ovos-phal-plugin-ha-link"
@@ -90,6 +92,10 @@ class HALinkPlugin(PHALPlugin):
         self.music: HAMusic | None = None
         for kind in ("players", "search", "play", "control", "state"):
             self.bus.on(f"ovos.ha.music.{kind}", lambda m, k=kind: self._music(k, m))
+        # HA's media players, to play an address on (ovos-media-output-plugin-ha, media.py)
+        self.media: HAMedia | None = None
+        for kind in ("players", "play", "control", "state"):
+            self.bus.on(f"ovos.ha.media.{kind}", lambda m, k=kind: self._media(k, m))
         # the control panel's page: how the link is, and new settings at once
         self.bus.on("ovos.ha_link.status", self._status)
         self.bus.on("ovos.ha_link.reload", self._reload)
@@ -133,10 +139,12 @@ class HALinkPlugin(PHALPlugin):
                            panel_url=panel_url or None, panel_token=panel_token,
                            on_satellite_bus=self._from_ha_for_satellite)
         self.music = HAMusic(lambda msg, timeout=10: self.link.call(msg, timeout=timeout))
+        self.media = HAMedia(lambda msg, timeout=10: self.link.call(msg, timeout=timeout))
         self.link.start()
 
     def _stop(self) -> None:
         self.music = None
+        self.media = None
         if self.link is not None:
             self.link.stop()
             self.link = None
@@ -365,6 +373,15 @@ class HALinkPlugin(PHALPlugin):
                 else {"error": "no_home_assistant"}
         else:
             data = music_answer(self.music, kind, message.data, self._here(message))
+        self.bus.emit(message.response(data))
+
+    def _media(self, kind: str, message: Message) -> None:
+        if self.media is None or self.link is None or not self.link.ready:
+            data = {"available": False, "error": "no_home_assistant", "players": [],
+                    "areas": [], "here": None} if kind == "players" \
+                else {"error": "no_home_assistant"}
+        else:
+            data = media_answer(self.media, kind, message.data, self._here(message))
         self.bus.emit(message.response(data))
 
     def shutdown(self):
