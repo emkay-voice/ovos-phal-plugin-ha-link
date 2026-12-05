@@ -69,8 +69,8 @@ added in Home Assistant, cannot reach it, token refused …) and sets the addres
 above. They are saved in `mycroft.conf` with the panel's backups, and the link connects again with them at once,
 without a restart. The token is never shown again: leave the field empty to keep it. HiveMind satellites are
 listed, and one that is gone for good can be removed from Home Assistant there. Saving needs the panel's access
-token. The page is in Catalan, Danish, Dutch, English, French, Galician, German, Italian, Portuguese, Spanish and
-Basque.
+token. The page is in Catalan, Danish, Dutch, English, French, Galician, German, Italian, Portuguese, Spanish,
+Basque, Swedish and Norwegian Bokmål.
 
 Behind it, on the bus:
 
