@@ -30,7 +30,7 @@ test = ["pytest"]
 [project.urls]
 Homepage = "https://github.com/emkay-voice/ovos-phal-plugin-ha-link"
 Issues = "https://github.com/emkay-voice/ovos-phal-plugin-ha-link/issues"
-"Home Assistant integration" = "https://github.com/andlo/ha-ovos-integration"
+"Home Assistant integration" = "https://github.com/emkay-voice/ha-ovos-integration"
 Icon = "https://raw.githubusercontent.com/emkay-voice/ovos-phal-plugin-ha-link/main/icon.png"
 
 [project.entry-points."opm.phal"]

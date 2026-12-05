@@ -1,5 +1,5 @@
 """The connection to Home Assistant: its WebSocket API, with the OpenVoiceOS
-integration's ovos/* commands (andlo/ha-ovos-integration, docs/protocol.md).
+integration's ovos/* commands (emkay-voice/ha-ovos-integration, docs/protocol.md).
 
 Runs its own asyncio loop in a thread; the plugin hands it bus messages with
 send() (thread-safe) and gets HA's with on_bus. Connects again by itself

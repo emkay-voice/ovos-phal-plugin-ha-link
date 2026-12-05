@@ -7,7 +7,7 @@ It is part of [Emkay](https://github.com/emkay-voice/emkay), and works on any
 OpenVoiceOS.
 
 The device connects to Home Assistant itself and carries its message bus both
-ways to the [OpenVoiceOS integration](https://github.com/andlo/ha-ovos-integration).
+ways to the [OpenVoiceOS integration](https://github.com/emkay-voice/ha-ovos-integration).
 In Home Assistant it shows up as a device, with what the bus can see and set:
 
 - volume, mute and listening on/off: automations can turn listening off at night
@@ -25,7 +25,7 @@ a Mark II, an OVOS in a VM.
 pip install --pre ovos-phal-plugin-ha-link
 ```
 
-In Home Assistant, install the [OpenVoiceOS integration](https://github.com/andlo/ha-ovos-integration)
+In Home Assistant, install the [OpenVoiceOS integration](https://github.com/emkay-voice/ha-ovos-integration)
 (0.3.0 or newer), add it, and choose **An OpenVoiceOS device**. That lets
 devices connect. Then make a long-lived access token: your profile → Security.
 
@@ -81,7 +81,7 @@ Behind it, on the bus:
 
 ## How it works
 
-It uses the integration's protocol ([docs/protocol.md](https://github.com/andlo/ha-ovos-integration/blob/master/docs/protocol.md)):
+It uses the integration's protocol ([docs/protocol.md](https://github.com/emkay-voice/ha-ovos-integration/blob/main/docs/protocol.md)):
 `ovos/connect` over Home Assistant's WebSocket API, then bus messages both
 ways. What Home Assistant sends goes on the bus as it is. Of the device's own
 messages, only the types Home Assistant asks for (the `forward` list) are
@@ -92,7 +92,7 @@ sent. It connects again by itself when Home Assistant restarts.
 When [ovos-control-panel](https://github.com/OpenVoiceOS/ovos-control-panel)
 runs on the device, Home Assistant also gets what it can set: language, units,
 voice, speech to text, wake word, skills on and off, updates, restart and
-reboot ([ha-ovos-integration#15](https://github.com/andlo/ha-ovos-integration/issues/15)).
+reboot ([ha-ovos-integration#15](https://github.com/emkay-voice/ha-ovos-integration/issues/15)).
 Home Assistant's requests come through this link, and the plugin calls the
 panel here on the device, so the panel never has to be opened on the network.
 Restart and reboot need the panel's access token (`webui.access_token`).
@@ -105,7 +105,7 @@ When this OVOS is a HiveMind master (hivemind-core, e.g.
 [Emkay Home](https://github.com/emkay-voice/emkay-home)), its satellites
 come along: each one becomes its own device in Home Assistant, connected via
 this one, with its own volume, listening on/off, state and "say"
-([ha-ovos-integration#12](https://github.com/andlo/ha-ovos-integration/issues/12)).
+([ha-ovos-integration#12](https://github.com/emkay-voice/ha-ovos-integration/issues/12)).
 Nothing to set up on the satellites, and they don't log in to Home Assistant.
 
 - A satellite is added when it first sends something after connecting (Emkay
@@ -170,8 +170,8 @@ Only media players, and only an address to play.
 
 ## Coming
 
-- What the device sends out on the network ([#16](https://github.com/andlo/ha-ovos-integration/issues/16)).
-- The device as an Assist satellite ([#13](https://github.com/andlo/ha-ovos-integration/issues/13)).
+- What the device sends out on the network ([#16](https://github.com/emkay-voice/ha-ovos-integration/issues/16)).
+- The device as an Assist satellite ([#13](https://github.com/emkay-voice/ha-ovos-integration/issues/13)).
 
 ## License
 
