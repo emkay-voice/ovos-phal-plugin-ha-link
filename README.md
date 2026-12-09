@@ -1,4 +1,4 @@
-# <img src='icon.png' card_color='#18BCF2' width='50' height='50' style='vertical-align:bottom'/> ovos-phal-plugin-ha-link
+# <img src='https://raw.githubusercontent.com/emkay-voice/ovos-phal-plugin-ha-link/main/icon.png' card_color='#18BCF2' width='50' height='50' style='vertical-align:bottom'/> ovos-phal-plugin-ha-link
 
 An [OpenVoiceOS](https://openvoiceos.org) PHAL plugin that links the device to
 [Home Assistant](https://www.home-assistant.io).
