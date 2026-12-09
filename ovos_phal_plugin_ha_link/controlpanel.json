@@ -2,8 +2,18 @@
  "controlpanel": 1,
  "id": "home-assistant",
  "title": "haLink.title",
- "group": "everyday",
- "order": 52,
+ "group": "home",
+ "groups": [
+  {
+   "id": "home",
+   "title": {
+    "key": "nav.group.home",
+    "label": "Home"
+   },
+   "order": 9,
+   "level": "everyday"
+  }
+ ],
  "icon": "controlpanel.svg",
  "bus": "ovos.ha_link.",
  "blocks": [
