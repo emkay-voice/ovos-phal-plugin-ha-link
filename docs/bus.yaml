@@ -1,0 +1,58 @@
+# The bus messages this repo sends and hears – read by the Emkay technical manual
+# (emkay.ai/technical-manual), format: github.com/emkay-voice/design/blob/main/guide/bus.md
+
+emits:
+  hive.send.downstream:
+    when: what HA asks of a satellite, handed to hivemind-core for that one peer (hive.send.downstream)
+    data: '{msg_type, payload, peer}'
+  ovos.assist.available:
+    when: tells whether Home Assistant's Assist can be reached through the link
+    data: '{available}'
+  ovos.assist.process.response:
+    when: answers ovos.assist.process
+  ovos.assist.recognize.response:
+    when: answers ovos.assist.recognize
+  ovos.ha_link.reload.response:
+    when: answers ovos.ha_link.reload
+  ovos.ha_link.status.response:
+    when: answers ovos.ha_link.status
+listens:
+  hive.client.connect:
+    does: a HiveMind satellite connected – registers it in Home Assistant as a device too
+  hive.client.disconnect:
+    does: a HiveMind satellite disconnected – shows it as unavailable in Home Assistant
+  ovos.assist.ping:
+    does: answers with ovos.assist.available
+  ovos.assist.process:
+    does: HA carries it out, with its own agent (the one that recognised it)
+  ovos.assist.recognize:
+    does: does HA's own sentence matching know this one?
+  ovos.ha.media.control:
+    does: pause, resume, stop, next, previous and volume
+  ovos.ha.media.play:
+    does: media_player.play_media of an http(s) address on one of them
+  ovos.ha.media.players:
+    does: every media player in HA, with its area and volume, HA's areas, and here
+  ovos.ha.media.state:
+    does: what one of them plays now
+  ovos.ha.music.control:
+    does: pause, resume, stop, next, previous and volume on one of them
+  ovos.ha.music.play:
+    does: music_assistant.play_media on one of Music Assistant's speakers
+  ovos.ha.music.players:
+    does: 'music Assistant''s speakers in HA, with their area, HA''s areas with their aliases, and here: the area
+      of the device that asked (a satellite''s own area, for a HiveMind satellite)'
+  ovos.ha.music.search:
+    does: music_assistant.search
+  ovos.ha.music.state:
+    does: what one of them plays now
+  ovos.ha_link.reload:
+    does: 'new settings from the control panel (already saved in mycroft.conf): {"config": this plugin''s section}'
+    data: 'config: the plugin''s section'
+    reply: the same, with the link started again
+  ovos.ha_link.satellite.forget:
+    does: 'A satellite was removed from the hub (unpaired): its device goes from HA too'
+  ovos.ha_link.status:
+    does: answers with the link's state
+    reply: the settings (url, name, model, panel_public_url, satellites_on, token_set; never the token), state (off,
+      connecting, unreachable, refused, pending, ready, displaced, removed), error, ha_version, forward, satellites
