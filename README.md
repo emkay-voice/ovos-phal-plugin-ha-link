@@ -31,34 +31,46 @@ devices connect. Then make a long-lived access token: your profile → Security.
 
 ## Configure
 
-In `mycroft.conf`:
+Give it the address and the token, in the control panel or [in a file](#without-the-control-panel).
+
+Restart OVOS' PHAL service. The device then appears in Home Assistant under
+**Settings → Devices & services → Discovered**. Add it there, once. The plugin
+keeps the device's id in `~/.local/state/ovos-phal-plugin-ha-link/device_id`,
+so it stays the same device.
+
+## Without the control panel
+
+The settings are in `~/.config/mycroft/mycroft.conf`, under `PHAL` → `ovos-phal-plugin-ha-link`:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `url` | not set | Home Assistant's address |
+| `token` | not set | A long-lived access token |
+| `name` | not set | The device's name in Home Assistant. Not set: the host name |
+| `model` | `"OpenVoiceOS"` | Shown on the device page |
+| `satellites` | `true` | Bring this device's HiveMind satellites to Home Assistant too |
+| `panel_url` | `"http://127.0.0.1:8500"` | The device's [ovos-control-panel](https://github.com/OpenVoiceOS/ovos-control-panel), reached here on the device; `false` for none |
+| `panel_token` | not set | Its access token. Not set: `webui.access_token` from `mycroft.conf` |
+| `panel_public_url` | not set | Where a browser can open the panel, for "Open control panel" in Home Assistant |
+| `device_id` | not set | The id Home Assistant knows the device by. Not set: one is made and kept |
+| `enabled` | `true` | The plugin itself. `false` turns it off |
+
+For example, a device in the kitchen:
 
 ```json
 {
   "PHAL": {
     "ovos-phal-plugin-ha-link": {
       "url": "http://homeassistant.local:8123",
-      "token": "<the long-lived access token>",
+      "token": "YOUR-TOKEN",
       "name": "Kitchen"
     }
   }
 }
 ```
 
-| Setting | |
-|---|---|
-| `url` | Home Assistant's address |
-| `token` | a long-lived access token |
-| `name` | the device's name in Home Assistant (default: the host name) |
-| `model` | shown on the device page (default: `OpenVoiceOS`) |
-| `panel_url` | the device's [ovos-control-panel](https://github.com/OpenVoiceOS/ovos-control-panel), reached here on the device (default `http://127.0.0.1:8500`; `false` for none) |
-| `panel_token` | its access token (default: `webui.access_token` from `mycroft.conf`) |
-| `panel_public_url` | where a browser can open the panel, for "Open control panel" in Home Assistant (optional) |
-
-Restart OVOS' PHAL service. The device then appears in Home Assistant under
-**Settings → Devices & services → Discovered**. Add it there, once. The plugin
-keeps the device's id in `~/.local/state/ovos-phal-plugin-ha-link/device_id`,
-so it stays the same device.
+If `mycroft.conf` already has a `PHAL` part, put the plugin's part inside it. Restart OpenVoiceOS
+afterwards.
 
 ## In the control panel
 
