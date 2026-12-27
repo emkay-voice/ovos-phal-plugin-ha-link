@@ -161,9 +161,9 @@ has in HA. The link answers `ovos.ha.media.*`:
 
 | Message | What it does |
 |---|---|
-| `ovos.ha.media.players` | every media player in HA, with its area and volume, HA's areas, and `here` |
+| `ovos.ha.media.players` | every media player in HA, with its area and volume, whether it is a television or shows a picture, what it can (`power`, `source`) and its sources, HA's areas, and `here` |
 | `ovos.ha.media.play` | `media_player.play_media` of an http(s) address on one of them |
-| `ovos.ha.media.control` | pause, resume, stop, next, previous and volume |
+| `ovos.ha.media.control` | pause, resume, stop, next, previous, volume, turn_on, turn_off and source |
 | `ovos.ha.media.state` | what one of them plays now |
 
 Only media players, and only an address to play.
