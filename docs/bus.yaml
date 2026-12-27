@@ -28,11 +28,11 @@ listens:
   ovos.assist.recognize:
     does: Does HA's own sentence matching know this one?
   ovos.ha.media.control:
-    does: pause, resume, stop, next, previous and volume
+    does: pause, resume, stop, next, previous, volume, turn_on, turn_off and source
   ovos.ha.media.play:
     does: media_player.play_media of an http(s) address on one of them
   ovos.ha.media.players:
-    does: every media player in HA, with its area and volume, HA's areas, and here
+    does: every media player in HA, with its area and volume, whether it is a television or shows a picture, what it can and its sources, HA's areas, and here
   ovos.ha.media.state:
     does: what one of them plays now
   ovos.ha.music.control:
