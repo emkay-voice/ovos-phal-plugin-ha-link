@@ -179,27 +179,37 @@ class HALink:
     async def _keep_connected(self) -> None:
         while not self._stopping:
             try:
-                await self._connect_once()
+                why = await self._connect_once()
                 if not self._stopping:
-                    LOG.warning("ha-link: Home Assistant closed the connection")
+                    LOG.warning(f"ha-link: {why}")
+                    self._set("unreachable", why)
             except PermissionError as e:
                 LOG.error(f"ha-link: {e}")
                 self._set("refused", str(e))
+                why = str(e)
             except (aiohttp.ClientError, OSError) as e:
-                LOG.warning(f"ha-link: can't reach Home Assistant: {e}")
+                why = f"can't reach Home Assistant: {e or type(e).__name__}"
+                LOG.warning(f"ha-link: {why}")
                 self._set("unreachable", str(e) or type(e).__name__)
-            else:
-                if not self._stopping:
-                    self._set("unreachable", "Home Assistant closed the connection")
+            if self._stopping:
+                why = "the link stopped"
             self.ready = False
+            self._ws = None
+            # the calls that wait for an answer get none: they fail now, and say why
+            for fut in list(self._results.values()):
+                if not fut.done():
+                    fut.set_exception(ConnectionError(why))
             for sat in self.satellites.values():   # connected again after the hub
                 sat["sub"], sat["ready"] = None, False
             self.on_event({"type": "lost"})
             await asyncio.sleep(RETRY_SECONDS)
 
-    async def _connect_once(self) -> None:
+    async def _connect_once(self) -> str:
+        """Connected until the connection goes; returns who closed it, and why."""
+        # no limit on a message's size: it is the user's own Home Assistant, and
+        # a big one's entity registry is more than aiohttp's default 4 MB
         async with aiohttp.ClientSession() as session, \
-                session.ws_connect(self.url, heartbeat=30) as ws:
+                session.ws_connect(self.url, heartbeat=30, max_msg_size=0) as ws:
             self._ws, self._session = ws, session
             device = dict(self.device)
             if await self._panel_answers():
@@ -217,6 +227,9 @@ class HALink:
             await ws.send_json({"id": self._connect_id, "type": "ovos/connect",
                                 "protocol": PROTOCOL, **device})
             async for raw in ws:
+                if raw.type == aiohttp.WSMsgType.ERROR:
+                    # aiohttp closed it (a message too big, a heartbeat not answered...)
+                    return f"the link closed the connection ({ws.close_code}): {raw.data}"
                 if raw.type != aiohttp.WSMsgType.TEXT:
                     continue
                 msg = json.loads(raw.data)
@@ -243,7 +256,7 @@ class HALink:
                     raise PermissionError(f"Home Assistant refused the device: {msg.get('error')}")
                 if msg.get("type") == "event":
                     self._on_connect_event(msg["event"])
-            self._ws = None
+            return f"Home Assistant closed the connection ({ws.close_code})"
 
     def _on_connect_event(self, event: dict[str, Any]) -> None:
         match event.get("type"):
